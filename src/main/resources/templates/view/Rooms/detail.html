@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="extra_css">
+    <style>
+        .text-navy { color: #1b2a47 !important; }
+        .text-gold { color: #cda232 !important; }
+        .bg-gold { background-color: #cda232 !important; color: white; }
+        .btn-gold { background-color: #cda232; color: white; border: none; }
+        .btn-gold:hover { background-color: #b58d2a; color: white; }
+
+        .breadcrumb-item a { color: #555; }
+        .status-badge { border: 1px solid #198754; color: #198754; padding: 2px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: bold; }
+        .info-box { border-left: 3px solid #cda232; padding-left: 15px; margin: 20px 0; }
+        .amenity-icon { color: #999; font-size: 1.5rem; }
+
+        .nav-tabs .nav-link { color: #555; font-weight: bold; text-transform: uppercase; font-size: 0.9rem; border: none; border-bottom: 2px solid transparent; }
+        .nav-tabs .nav-link.active { color: #1b2a47; border-bottom: 2px solid #cda232; background: transparent; }
+        .tab-content-box { border: 1px solid #eee; padding: 20px; border-radius: 0 5px 5px 5px; }
+    </style>
+</div>
+
+<div th:fragment="body_content">
+    <div class="container py-5">
+
+        <div class="row g-5">
+            <div class="col-md-6">
+                <img th:src="${phong.imageUrl != null ? phong.imageUrl : '/images/default.png'}"
+                     class="w-100 rounded shadow-sm" style="object-fit: cover; max-height: 450px;" th:alt="${phong.name}">
+            </div>
+
+            <div class="col-md-6">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb small mb-2">
+                        <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/rooms}" class="text-decoration-none">Phòng nghỉ</a></li>
+                        <li class="breadcrumb-item active" aria-current="page" th:text="${phong.name}">P101</li>
+                    </ol>
+                </nav>
+
+                <h1 class="fw-bold text-navy mb-2" th:text="${phong.name}">P101</h1>
+
+                <div class="d-flex align-items-center mb-3">
+                    <span class="fs-4 fw-bold text-gold me-2" th:text="${#numbers.formatDecimal(phong.price, 0, 'COMMA', 0, 'POINT')}">500.000</span>
+                    <span class="text-muted me-3">VNĐ / đêm</span>
+                    <span th:if="${phong.maTrangThai == 1}" class="status-badge"><i class="bi bi-check-circle-fill me-1"></i>Còn phòng trống</span>
+                    <span th:unless="${phong.maTrangThai == 1}" class="status-badge" style="border-color: #dc3545; color: #dc3545;">Hết phòng</span>
+                </div>
+
+                <div class="info-box bg-light py-2">
+                    <div class="mb-1"><i class="bi bi-bookmark-fill text-gold me-2"></i><strong>Loại phòng:</strong> <span th:text="${phong.loaiPhong != null ? phong.loaiPhong.name : 'Chưa cập nhật'}">Phòng Đơn</span></div>
+                    <div><i class="bi bi-geo-alt-fill text-danger me-2"></i><strong>Vị trí:</strong> Tầng cao, View thoáng</div>
+                </div>
+
+                <p class="text-muted small mb-4" th:text="${phong.detail}">Phòng đơn tiện nghi, có giường đơn, bàn làm việc và wifi miễn phí.</p>
+
+                <hr class="text-muted">
+
+                <form th:action="@{/booking}" method="GET" class="row align-items-end mb-4">
+                    <input type="hidden" name="room_id" th:value="${phong.id}" />
+
+                    <div class="col-3">
+                        <label class="form-label small text-muted fw-bold">SỐ LƯỢNG</label>
+                        <input type="number" id="soLuong" name="quantity" class="form-control text-center" value="1" min="1" th:max="${phong.maTrangThai == 1 ? 5 : 0}">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small text-muted fw-bold">TẠM TÍNH</label>
+                        <div class="fs-5 fw-bold text-gold"><span id="tamTinh" th:text="${#numbers.formatDecimal(phong.price, 0, 'COMMA', 0, 'POINT')}">500.000</span> đ</div>
+                    </div>
+                    <div class="col-5">
+                        <button type="submit" class="btn btn-gold w-100 py-2 fw-bold" th:disabled="${phong.maTrangThai != 1}">
+                            <i class="bi bi-bag-check-fill me-2"></i>ĐẶT PHÒNG
+                        </button>
+                    </div>
+                </form>
+
+                <div class="d-flex text-center justify-content-between px-3 mt-4">
+                    <div>
+                        <i class="bi bi-wifi amenity-icon d-block mb-1"></i>
+                        <small class="text-muted">Wifi Free</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-tv amenity-icon d-block mb-1"></i>
+                        <small class="text-muted">Smart TV</small>
+                    </div>
+                    <div>
+                        <i class="bi bi-cup-hot amenity-icon d-block mb-1"></i>
+                        <small class="text-muted">Ăn sáng</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#desc" type="button">Mô tả chi tiết</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#policy" type="button">Chính sách</button>
+                    </li>
+                </ul>
+                <div class="tab-content tab-content-box bg-white" id="myTabContent">
+                    <div class="tab-pane fade show active text-muted" id="desc">
+                        <p th:text="${phong.detail}">Phòng đơn tiện nghi...</p>
+                        <p th:text="${phong.ghiChu != null ? phong.ghiChu : 'Phòng được trang bị đầy đủ tiện nghi hiện đại: Điều hòa 2 chiều, Tủ lạnh, Két sắt an toàn, Máy sấy tóc, Ấm đun nước siêu tốc... Mang đến cho quý khách kỳ nghỉ trọn vẹn và thoải mái nhất.'}"></p>
+                    </div>
+                    <div class="tab-pane fade text-muted" id="policy">
+                        <ul>
+                            <li>Giờ nhận phòng: 14:00</li>
+                            <li>Giờ trả phòng: 12:00</li>
+                            <li>Trẻ em dưới 6 tuổi được miễn phí khi ngủ chung giường với phụ huynh.</li>
+                            <li th:if="${phong.soGiuongPhuToiDa != null}">Số giường phụ tối đa: <strong th:text="${phong.soGiuongPhuToiDa}"></strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div th:fragment="extra_js">
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputSoLuong = document.getElementById("soLuong");
+            const txtTamTinh = document.getElementById("tamTinh");
+            /* Lấy giá trị nguyên bản từ backend */
+            const donGia = /*[[${phong.price}]]*/ 0;
+
+            if(inputSoLuong && txtTamTinh) {
+                inputSoLuong.addEventListener("input", function() {
+                    let sl = parseInt(this.value) || 1;
+                    if(sl < 1) sl = 1;
+                    let tong = donGia * sl;
+                    // Format số có dấu chấm
+                    txtTamTinh.textContent = tong.toLocaleString('vi-VN');
+                });
+            }
+        });
+    </script>
+</div>
+</html>

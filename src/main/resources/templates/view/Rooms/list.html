@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="extra_css">
+    <style>
+        .text-navy { color: #1b2a47 !important; }
+        .bg-navy { background-color: #1b2a47 !important; color: white; }
+        .text-gold { color: #cda232 !important; }
+        .bg-gold { background-color: #cda232 !important; color: white; }
+        .btn-gold { background-color: #cda232; color: white; border: none; }
+        .btn-gold:hover { background-color: #b58d2a; color: white; }
+        .btn-outline-navy { border: 1px solid #1b2a47; color: #1b2a47; }
+        .btn-outline-navy:hover { background-color: #1b2a47; color: white; }
+
+        .sidebar-title { font-size: 0.9rem; font-weight: bold; padding: 12px 15px; margin: 0; }
+        .sidebar-list { list-style: none; padding: 0; margin: 0; border: 1px solid #eee; border-top: none; }
+        .sidebar-list li a { display: block; padding: 10px 15px; color: #555; text-decoration: none; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .sidebar-list li a:hover, .sidebar-list li a.active { background-color: #cda232; color: white; }
+
+        .room-card { border: 1px solid #eee; border-radius: 5px; overflow: hidden; transition: 0.3s; }
+        .room-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .page-link { color: #1b2a47; }
+        .page-item.active .page-link { background-color: #1b2a47; border-color: #1b2a47; }
+    </style>
+</div>
+
+<div th:fragment="body_content">
+    <div class="container py-5">
+
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-navy text-uppercase d-inline-block pb-2" style="border-bottom: 3px solid #cda232;">
+                <i class="bi bi-grid-3x3-gap-fill me-2"></i>DANH SÁCH PHÒNG NGHỈ
+            </h2>
+        </div>
+
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8">
+                <form class="d-flex shadow-sm">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input class="form-control border-start-0 border-end-0 rounded-0 py-2" type="search" placeholder="Tìm theo tên phòng...">
+                    <button class="btn bg-navy px-4 rounded-0 fw-bold" type="submit">TÌM KIẾM</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-3 mb-4">
+                <div class="mb-4">
+                    <h6 class="bg-navy sidebar-title"><i class="bi bi-journal-bookmark-fill me-2"></i>LOẠI PHÒNG</h6>
+                    <ul class="sidebar-list">
+                        <li><a href="#" class="active">Tất cả</a></li>
+                        <li><a href="#">Phòng Đơn</a></li>
+                        <li><a href="#">Phòng Đôi</a></li>
+                        <li><a href="#">Phòng Ba</a></li>
+                        <li><a href="#">Phòng Gia Đình</a></li>
+                        <li><a href="#">Phòng Cao Cấp (Deluxe)</a></li>
+                        <li><a href="#">Phòng Suite</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h6 class="bg-navy sidebar-title"><i class="bi bi-cash-stack me-2"></i>KHOẢNG GIÁ</h6>
+                    <ul class="sidebar-list">
+                        <li><a href="#" class="active">Tất cả mức giá</a></li>
+                        <li><a href="#">Dưới 500k</a></li>
+                        <li><a href="#">500k - 1 triệu</a></li>
+                        <li><a href="#">1 triệu - 2 triệu</a></li>
+                        <li><a href="#">Trên 2 triệu</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-9">
+                <div class="row g-4">
+                    <th:block th:if="${not #lists.isEmpty(listPhong)}">
+                        <div class="col-md-4 col-sm-6" th:each="phong : ${listPhong}">
+                            <div class="room-card bg-white h-100 d-flex flex-column text-center">
+                                <div style="height: 180px; overflow: hidden;">
+                                    <img th:src="${phong.imageUrl != null ? phong.imageUrl : '/images/default.png'}"
+                                         class="w-100 h-100" style="object-fit: cover;" th:alt="${phong.name}">
+                                </div>
+                                <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;"
+                                           th:text="${phong.loaiPhong != null ? phong.loaiPhong.name : 'Loại phòng'}">PHÒNG ĐƠN</small>
+                                    <h5 class="fw-bold text-navy my-2" th:text="${phong.name}">P101</h5>
+                                    <div class="text-gold fw-bold mb-3">
+                                        <span th:text="${#numbers.formatDecimal(phong.price, 0, 'COMMA', 0, 'POINT')}">500.000</span> VNĐ
+                                    </div>
+                                    <div class="mt-auto d-flex justify-content-between gap-2">
+                                        <a th:href="@{/rooms/{id}(id=${phong.id})}" class="btn btn-outline-navy btn-sm flex-grow-1">Chi tiết</a>
+
+                                        <a th:if="${phong.maTrangThai == 1}" href="#" class="btn btn-gold btn-sm flex-grow-1">
+                                            <i class="bi bi-cart-plus me-1"></i> Đặt ngay
+                                        </a>
+                                        <button th:unless="${phong.maTrangThai == 1}" class="btn btn-secondary btn-sm flex-grow-1" disabled>Đã đặt</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </div>
+
+                <nav class="mt-5" th:if="${not #lists.isEmpty(listPhong)}">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item"><a class="page-link" href="#"><i class="bi bi-chevron-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item"><a class="page-link" href="#"><i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="extra_js"></div>
+</html>

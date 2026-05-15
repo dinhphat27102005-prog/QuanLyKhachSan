@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="extra_css">
+    <style>
+        .booking-card {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+        .booking-header {
+            background-color: #fafafa;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .booking-header h5 {
+            margin: 0;
+            font-weight: 900;
+            color: #f1f1f1; /* Màu xám rất nhạt giống trong ảnh */
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 0px #e0e0e0;
+        }
+        .room-title { font-weight: 800; font-size: 1.5rem; color: #222; margin-top: 15px; }
+        .room-price { color: #dc3545; font-weight: 800; font-size: 1.25rem; }
+        .badge-status { background-color: #198754; color: white; padding: 6px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .btn-submit-booking { background-color: #ffc107; border: none; color: white; font-weight: bold; padding: 12px; border-radius: 5px; }
+        .btn-submit-booking:hover { background-color: #e0a800; color: white; }        .form-label { color: #333; }
+        .form-control:focus { border-color: #ffc107; box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25); }
+    </style>
+</div>
+
+<div th:fragment="body_content">
+    <div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+
+        <div class="booking-card w-100">
+            <div class="booking-header">
+                <h5>Thiết lập đặt phòng</h5>
+            </div>
+
+            <div class="p-4">
+                <img th:src="${phong.imageUrl != null ? phong.imageUrl : '/images/default.png'}"
+                     class="w-100 rounded" style="height: 220px; object-fit: cover;" th:alt="${phong.name}">
+
+                <div class="text-center mt-3 mb-4">
+                    <h3 class="room-title" th:text="${phong.name}">Phòng Đôi</h3>
+                    <div class="room-price mb-3">
+                        <span th:text="${#numbers.formatDecimal(phong.price, 0, 'COMMA', 0, 'POINT')}">800.000</span> đ/đêm
+                    </div>
+                    <span th:if="${phong.maTrangThai == 1}" class="badge-status">Còn phòng trống</span>
+                    <span th:unless="${phong.maTrangThai == 1}" class="badge-status" style="background-color: #dc3545;">Đã hết phòng</span>
+                </div>
+
+                <form th:action="@{/booking/confirm}" method="POST">
+
+                    <input type="hidden" name="roomId" th:value="${phong.id}" />
+                    <input type="hidden" name="totalPrice" th:value="${totalPrice}" />
+                    <input type="hidden" name="hoTen" value="Khách hàng vãng lai" />
+                    <input type="hidden" name="sdt" value="Đang cập nhật" />
+                    <input type="hidden" name="email" value="" />
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold small mb-1">Ngày nhận:</label>
+                            <input type="date" name="ngayCheckIn" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold small mb-1">Ngày trả:</label>
+                            <input type="date" name="ngayCheckOut" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small mb-1">Số lượng phòng:</label>
+                        <input type="number" name="quantity" class="form-control" th:value="${quantity}" min="1" max="1">
+                        <div class="form-text fst-italic text-muted mt-1" style="font-size: 0.8rem;">Bạn có thể đặt tối đa 1 phòng.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-submit-booking w-100 fs-6" th:disabled="${phong.maTrangThai != 1}">
+                        <i class="bi bi-cart-plus me-1"></i> THÊM VÀO GIỎ
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div th:fragment="extra_js"></div>
+</html>

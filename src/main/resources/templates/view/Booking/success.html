@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="extra_css">
+    <style>
+        .text-navy { color: #1b2a47 !important; }
+        .btn-outline-navy { border: 2px solid #1b2a47; color: #1b2a47; }
+        .btn-outline-navy:hover { background-color: #1b2a47; color: white; }
+    </style>
+</div>
+
+<div th:fragment="body_content">
+    <div class="container py-5 text-center" style="min-height: 50vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+
+        <i class="bi bi-check-circle-fill text-success mb-3" style="font-size: 6rem; drop-shadow: 0 4px 6px rgba(0,0,0,0.1);"></i>
+
+        <h2 class="fw-bold text-navy text-uppercase mb-3">ĐẶT PHÒNG THÀNH CÔNG!</h2>
+
+        <p class="text-muted fs-5 mb-5" style="max-width: 600px;">
+            Cảm ơn bạn đã tin tưởng và lựa chọn <strong>MAY HOTEL</strong>. Thông tin đặt phòng của bạn đã được ghi nhận. Chúng tôi sẽ sớm liên hệ qua số điện thoại để xác nhận đơn hàng.
+        </p>
+
+        <a th:href="@{/}" class="btn btn-outline-navy btn-lg fw-bold px-5 rounded-pill shadow-sm">
+            <i class="bi bi-house-door-fill me-2"></i> VỀ TRANG CHỦ
+        </a>
+
+    </div>
+</div>
+
+<div th:fragment="extra_js"></div>
+</html>
